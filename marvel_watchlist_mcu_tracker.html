@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MARVEL WATCHLIST // MCU TRACKER</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['"Barlow Condensed"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#09090C',
+            surface: '#121218',
+            elevated: '#1A1A22',
+            borderSubtle: '#262632',
+            marvel: '#E62429',
+            infinity: '#F59E0B',
+            multiverse: '#A855F7',
+            ink: '#F4F4F6',
+            muted: '#9494A3',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    body {
+      background-color: #09090C;
+      color: #F4F4F6;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Subtle atmospheric radial glow */
+    .hero-glow {
+      background:
+        radial-gradient(60% 80% at 15% 0%, rgba(230, 36, 41, 0.14) 0%, rgba(9, 9, 12, 0) 70%),
+        radial-gradient(50% 70% at 85% 0%, rgba(168, 85, 247, 0.10) 0%, rgba(9, 9, 12, 0) 70%);
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #09090C;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #262632;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3A3A4A;
+    }
+
+    /* Animated checkbox */
+    .check-box {
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .check-box svg {
+      stroke-dasharray: 24;
+      stroke-dashoffset: 24;
+      transition: stroke-dashoffset 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .check-box.checked svg {
+      stroke-dashoffset: 0;
+    }
+
+    /* Card transitions */
+    .mcu-card {
+      transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease, opacity 0.2s ease;
+    }
+    .mcu-card:hover {
+      border-color: #38384A;
+      background-color: #16161F;
+    }
+    .mcu-card.is-watched {
+      background-color: #101016;
+      border-color: #20202B;
+    }
+    .mcu-card.is-watched:hover {
+      border-color: #2F2F3F;
+    }
+
+    /* Progress ring animation */
+    .progress-ring-circle {
+      transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+
+    /* Toast animation */
+    @keyframes toastIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .toast-enter {
+      animation: toastIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Hide scrollbar for horizontal pill strips on mobile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-obsidian text-ink antialiased selection:bg-marvel/30 selection:text-white">
+
+  <!-- Top Atmospheric Wrapper -->
+  <div class="hero-glow">
+    <header class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-5">
+      <!-- Top Bar: Brand + Utilities -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-borderSubtle">
+        <div class="flex items-center gap-3.5">
+          <div class="w-10 h-10 rounded-xl bg-marvel flex items-center justify-center shadow-lg shadow-marvel/25 shrink-0">
+            <span class="font-display font-extrabold text-xl tracking-tight text-white">M</span>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="font-display font-extrabold text-2xl sm:text-3xl tracking-wide uppercase text-ink leading-none">
+                MARVEL WATCHLIST <span class="text-marvel">//</span> MCU TRACKER
+              </h1>
+            </div>
+            <p class="text-xs sm:text-sm text-muted mt-0.5">
+              Complete Infinity &amp; Multiverse Saga Checklist &bull; Phases 1&ndash;6
+            </p>
+          </div>
+        </div>
+
+        <!-- Utility Buttons -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="btn-export" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-surface hover:bg-elevated border border-borderSubtle text-xs font-medium text-ink transition-colors">
+            <svg class="w-3.5 h-3.5 text-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/></svg>
+            Export
+          </button>
+          <button id="btn-import" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-surface hover:bg-elevated border border-borderSubtle text-xs font-medium text-ink transition-colors">
+            <svg class="w-3.5 h-3.5 text-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M17 8l-5-5m0 0L7 8m5-5v12"/></svg>
+            Import
+          </button>
+          <input id="input-import-file" type="file" accept="application/json" class="hidden" />
+          <button id="btn-reset" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-surface hover:bg-marvel/15 border border-borderSubtle hover:border-marvel/40 text-xs font-medium text-muted hover:text-marvel transition-colors">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Hero Dashboard Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 mt-6">
+        <!-- Completion Ring + Watched Stats -->
+        <div class="lg:col-span-4 bg-surface border border-borderSubtle rounded-2xl p-5 flex items-center gap-5">
+          <div class="relative w-24 h-24 shrink-0">
+            <svg class="w-24 h-24" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="42" stroke="#262632" stroke-width="8" fill="none" />
+              <circle id="progress-ring" class="progress-ring-circle" cx="50" cy="50" r="42" stroke="#E62429" stroke-width="8" stroke-linecap="round" fill="none" stroke-dasharray="263.89" stroke-dashoffset="263.89" />
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span id="stat-percent" class="font-display font-extrabold text-2xl text-ink leading-none">0%</span>
+              <span class="text-[10px] uppercase tracking-wider text-muted mt-0.5">Done</span>
+            </div>
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="text-xs font-semibold uppercase tracking-wider text-muted">MCU Completion</p>
+            <div class="flex items-baseline gap-1.5 mt-1">
+              <span id="stat-watched-count" class="font-display font-bold text-3xl text-ink leading-none">0</span>
+              <span id="stat-total-released" class="text-sm text-muted">/ 65 released</span>
+            </div>
+            <div class="mt-2.5 flex items-center gap-3 text-xs text-muted">
+              <span class="inline-flex items-center gap-1">
+                <span class="w-2 h-2 rounded-full bg-infinity"></span>
+                <span id="stat-infinity-pct">0%</span> Infinity
+              </span>
+              <span class="inline-flex items-center gap-1">
+                <span class="w-2 h-2 rounded-full bg-multiverse"></span>
+                <span id="stat-multiverse-pct">0%</span> Multiverse
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hours Watched vs Remaining -->
+        <div class="lg:col-span-3 bg-surface border border-borderSubtle rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-muted">Runtime Tracker</p>
+            <div class="mt-2 flex items-baseline justify-between">
+              <div>
+                <span id="stat-hours-watched" class="font-display font-bold text-3xl text-ink leading-none">0.0h</span>
+                <span class="block text-xs text-muted mt-0.5">Watched</span>
+              </div>
+              <div class="text-right">
+                <span id="stat-hours-remaining" class="font-display font-bold text-2xl text-muted leading-none">0.0h</span>
+                <span class="block text-xs text-muted mt-0.5">Remaining</span>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4">
+            <div class="w-full h-2 bg-elevated rounded-full overflow-hidden">
+              <div id="stat-hours-bar" class="h-full bg-gradient-to-r from-marvel to-amber-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <p id="stat-hours-caption" class="text-[11px] text-muted mt-1.5">0 min of 0 min total</p>
+          </div>
+        </div>
+
+        <!-- Next Up Spotlight Card -->
+        <div class="lg:col-span-5 bg-surface border border-borderSubtle rounded-2xl p-5 flex flex-col justify-between relative overflow-hidden">
+          <div class="absolute top-0 right-0 w-32 h-32 bg-marvel/10 blur-2xl rounded-full pointer-events-none"></div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-marvel">
+              <span class="w-2 h-2 rounded-full bg-marvel animate-pulse"></span>
+              Next Up in <span id="next-up-order-label">Release Order</span>
+            </span>
+            <span id="next-up-rank" class="text-xs font-mono font-semibold text-muted">#1</span>
+          </div>
+
+          <div id="next-up-content" class="mt-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Compact Phase Progress Strip (Phases 1-6) -->
+      <div class="mt-4">
+        <div id="phase-strip" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </header>
+  </div>
+
+  <!-- Sticky Toolbar: Watch Order, View Toggle, Filters, Search -->
+  <div class="sticky top-0 z-30 bg-obsidian/90 backdrop-blur-md border-y border-borderSubtle">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 space-y-3">
+      <!-- Row 1: Order Toggle, View Toggle, Search -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Watch Order Segmented Control -->
+          <div class="inline-flex p-1 rounded-xl bg-surface border border-borderSubtle">
+            <button id="order-release" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">
+              Release Order
+            </button>
+            <button id="order-chrono" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">
+              Chronological
+            </button>
+          </div>
+
+          <!-- View Toggle -->
+          <div class="inline-flex p-1 rounded-xl bg-surface border border-borderSubtle">
+            <button id="view-grouped" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">
+              By Phase
+            </button>
+            <button id="view-list" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">
+              Continuous
+            </button>
+          </div>
+
+          <!-- Sacred Timeline Only Toggle -->
+          <button id="toggle-sacred" type="button" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-surface border border-borderSubtle text-xs font-medium transition-all">
+            <span id="sacred-dot" class="w-2 h-2 rounded-full bg-muted transition-colors"></span>
+            <span>Core Sacred Timeline</span>
+          </button>
+        </div>
+
+        <!-- Search Input -->
+        <div class="relative w-full md:w-72">
+          <svg class="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z"/></svg>
+          <input id="search-input" type="text" placeholder="Search title or year..." class="w-full pl-9 pr-8 py-2 rounded-xl bg-surface border border-borderSubtle focus:border-marvel/60 focus:outline-none text-xs sm:text-sm text-ink placeholder-muted transition-colors" />
+          <button id="search-clear" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-muted hover:text-ink p-0.5" aria-label="Clear search">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Row 2: Format & Status Filter Pills -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0">
+          <span class="text-[11px] uppercase tracking-wider text-muted font-semibold mr-1 shrink-0">Format:</span>
+          <div id="format-pills" class="flex items-center gap-1.5">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0">
+          <span class="text-[11px] uppercase tracking-wider text-muted font-semibold mr-1 shrink-0">Status:</span>
+          <div id="status-pills" class="flex items-center gap-1.5">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Active Filter Banner (when a specific phase is selected) -->
+  <div id="active-filter-bar" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+    <div class="flex items-center justify-between bg-surface border border-borderSubtle rounded-xl px-4 py-2.5 text-xs">
+      <div class="flex items-center gap-2">
+        <span class="text-muted">Filtered to:</span>
+        <span id="active-phase-badge" class="font-semibold text-ink"></span>
+      </div>
+      <button id="clear-phase-filter" type="button" class="text-marvel hover:underline font-medium">Show All Phases</button>
+    </div>
+  </div>
+
+  <!-- Main Checklist Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-20">
+    <div id="checklist-root" class="space-y-8">
+      <!-- Populated dynamically -->
+    </div>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="hidden text-center py-16 bg-surface border border-borderSubtle rounded-2xl">
+      <div class="w-12 h-12 mx-auto rounded-xl bg-elevated border border-borderSubtle flex items-center justify-center text-muted mb-3">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z"/></svg>
+      </div>
+      <h3 class="font-display font-bold text-xl text-ink">No Marvel projects match your filters</h3>
+      <p class="text-sm text-muted mt-1">Try adjusting your search query, format, or status filter.</p>
+      <button id="btn-clear-all-filters" type="button" class="mt-4 px-4 py-2 rounded-xl bg-marvel hover:bg-marvel/90 text-white text-xs font-semibold transition-colors">
+        Clear All Filters
+      </button>
+    </div>
+  </main>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="w-full max-w-md bg-surface border border-borderSubtle rounded-2xl p-6 shadow-2xl">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-marvel/15 border border-marvel/30 flex items-center justify-center text-marvel shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        </div>
+        <div>
+          <h3 class="font-display font-bold text-xl text-ink">Reset All Progress?</h3>
+          <p class="text-xs text-muted mt-0.5">This will clear all watched checkboxes and star ratings.</p>
+        </div>
+      </div>
+      <p class="text-sm text-muted mt-4 leading-relaxed">
+        You can export a JSON backup first if you want to save your current watchlist before resetting.
+      </p>
+      <div class="mt-6 flex items-center justify-end gap-2.5">
+        <button id="modal-cancel" type="button" class="px-4 py-2 rounded-xl bg-elevated hover:bg-borderSubtle text-xs font-semibold text-ink transition-colors">
+          Cancel
+        </button>
+        <button id="modal-confirm-reset" type="button" class="px-4 py-2 rounded-xl bg-marvel hover:bg-marvel/90 text-xs font-semibold text-white transition-colors">
+          Yes, Reset Everything
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    /* =========================================================================
+       COMPLETE VERIFIED MCU DATASET (Phases 1–6, 68 Projects)
+       ========================================================================= */
+    const MCU_DATA = [
+      // PHASE 1 (The Infinity Saga)
+      { id: 1, releaseOrder: 1, chronoOrder: 4, title: "Iron Man", releaseDate: "May 2, 2008", year: 2008, type: "Movie", runtime: 126, episodes: null, phase: 1, saga: "Infinity", timelineYear: "2010", isMultiverse: false, upcoming: false },
+      { id: 2, releaseOrder: 2, chronoOrder: 6, title: "The Incredible Hulk", releaseDate: "Jun 13, 2008", year: 2008, type: "Movie", runtime: 112, episodes: null, phase: 1, saga: "Infinity", timelineYear: "2011", isMultiverse: false, upcoming: false },
+      { id: 3, releaseOrder: 3, chronoOrder: 5, title: "Iron Man 2", releaseDate: "May 7, 2010", year: 2010, type: "Movie", runtime: 124, episodes: null, phase: 1, saga: "Infinity", timelineYear: "2011", isMultiverse: false, upcoming: false },
+      { id: 4, releaseOrder: 4, chronoOrder: 7, title: "Thor", releaseDate: "May 6, 2011", year: 2011, type: "Movie", runtime: 115, episodes: null, phase: 1, saga: "Infinity", timelineYear: "2011", isMultiverse: false, upcoming: false },
+      { id: 5, releaseOrder: 5, chronoOrder: 2, title: "Captain America: The First Avenger", releaseDate: "Jul 22, 2011", year: 2011, type: "Movie", runtime: 124, episodes: null, phase: 1, saga: "Infinity", timelineYear: "1943–1945", isMultiverse: false, upcoming: false },
+      { id: 6, releaseOrder: 6, chronoOrder: 8, title: "The Avengers", releaseDate: "May 4, 2012", year: 2012, type: "Movie", runtime: 143, episodes: null, phase: 1, saga: "Infinity", timelineYear: "2012", isMultiverse: false, upcoming: false },
+
+      // PHASE 2 (The Infinity Saga)
+      { id: 7, releaseOrder: 7, chronoOrder: 9, title: "Iron Man 3", releaseDate: "May 3, 2013", year: 2013, type: "Movie", runtime: 130, episodes: null, phase: 2, saga: "Infinity", timelineYear: "2012", isMultiverse: false, upcoming: false },
+      { id: 8, releaseOrder: 8, chronoOrder: 10, title: "Thor: The Dark World", releaseDate: "Nov 8, 2013", year: 2013, type: "Movie", runtime: 112, episodes: null, phase: 2, saga: "Infinity", timelineYear: "2013", isMultiverse: false, upcoming: false },
+      { id: 9, releaseOrder: 9, chronoOrder: 11, title: "Captain America: The Winter Soldier", releaseDate: "Apr 4, 2014", year: 2014, type: "Movie", runtime: 136, episodes: null, phase: 2, saga: "Infinity", timelineYear: "2014", isMultiverse: false, upcoming: false },
+      { id: 10, releaseOrder: 10, chronoOrder: 12, title: "Guardians of the Galaxy", releaseDate: "Aug 1, 2014", year: 2014, type: "Movie", runtime: 121, episodes: null, phase: 2, saga: "Infinity", timelineYear: "2014", isMultiverse: false, upcoming: false },
+      { id: 11, releaseOrder: 11, chronoOrder: 15, title: "Avengers: Age of Ultron", releaseDate: "May 1, 2015", year: 2015, type: "Movie", runtime: 141, episodes: null, phase: 2, saga: "Infinity", timelineYear: "2015", isMultiverse: false, upcoming: false },
+      { id: 12, releaseOrder: 12, chronoOrder: 16, title: "Ant-Man", releaseDate: "Jul 17, 2015", year: 2015, type: "Movie", runtime: 117, episodes: null, phase: 2, saga: "Infinity", timelineYear: "2015", isMultiverse: false, upcoming: false },
+
+      // PHASE 3 (The Infinity Saga)
+      { id: 13, releaseOrder: 13, chronoOrder: 17, title: "Captain America: Civil War", releaseDate: "May 6, 2016", year: 2016, type: "Movie", runtime: 147, episodes: null, phase: 3, saga: "Infinity", timelineYear: "2016", isMultiverse: false, upcoming: false },
+      { id: 14, releaseOrder: 14, chronoOrder: 21, title: "Doctor Strange", releaseDate: "Nov 4, 2016", year: 2016, type: "Movie", runtime: 115, episodes: null, phase: 3, saga: "Infinity", timelineYear: "2016–2017", isMultiverse: false, upcoming: false },
+      { id: 15, releaseOrder: 15, chronoOrder: 13, title: "Guardians of the Galaxy Vol. 2", releaseDate: "May 5, 2017", year: 2017, type: "Movie", runtime: 136, episodes: null, phase: 3, saga: "Infinity", timelineYear: "2014", isMultiverse: false, upcoming: false },
+      { id: 16, releaseOrder: 16, chronoOrder: 20, title: "Spider-Man: Homecoming", releaseDate: "Jul 7, 2017", year: 2017, type: "Movie", runtime: 133, episodes: null, phase: 3, saga: "Infinity", timelineYear: "2016", isMultiverse: false, upcoming: false },
+      { id: 17, releaseOrder: 17, chronoOrder: 22, title: "Thor: Ragnarok", releaseDate: "Nov 3, 2017", year: 2017, type: "Movie", runtime: 130, episodes: null, phase: 3, saga: "Infinity", timelineYear: "2017", isMultiverse: false, upcoming: false },
+      { id: 18, releaseOrder: 18, chronoOrder: 19, title: "Black Panther", releaseDate: "Feb 16, 2018", year: 2018, type: "Movie", runtime: 134, episodes: null, phase: 3, saga: "Infinity", timelineYear: "2016", isMultiverse: false, upcoming: false },
+      { id: 19, releaseOrder: 19, chronoOrder: 24, title: "Avengers: Infinity War", releaseDate: "Apr 27, 2018", year: 2018, type: "Movie", runtime: 149, episodes: null, phase: 3, saga: "Infinity", timelineYear: "2018", isMultiverse: false, upcoming: false },
+      { id: 20, releaseOrder: 20, chronoOrder: 23, title: "Ant-Man and the Wasp", releaseDate: "Jul 6, 2018", year: 2018, type: "Movie", runtime: 118, episodes: null, phase: 3, saga: "Infinity", timelineYear: "2018", isMultiverse: false, upcoming: false },
+      { id: 21, releaseOrder: 21, chronoOrder: 3, title: "Captain Marvel", releaseDate: "Mar 8, 2019", year: 2019, type: "Movie", runtime: 123, episodes: null, phase: 3, saga: "Infinity", timelineYear: "1995", isMultiverse: false, upcoming: false },
+      { id: 22, releaseOrder: 22, chronoOrder: 25, title: "Avengers: Endgame", releaseDate: "Apr 26, 2019", year: 2019, type: "Movie", runtime: 181, episodes: null, phase: 3, saga: "Infinity", timelineYear: "2023", isMultiverse: false, upcoming: false },
+      { id: 23, releaseOrder: 23, chronoOrder: 31, title: "Spider-Man: Far From Home", releaseDate: "Jul 2, 2019", year: 2019, type: "Movie", runtime: 129, episodes: null, phase: 3, saga: "Infinity", timelineYear: "2024", isMultiverse: false, upcoming: false },
+
+      // PHASE 4 (The Multiverse Saga)
+      { id: 24, releaseOrder: 24, chronoOrder: 28, title: "WandaVision", releaseDate: "Jan 15, 2021", year: 2021, type: "Series", runtime: 350, episodes: 9, phase: 4, saga: "Multiverse", timelineYear: "2023", isMultiverse: false, upcoming: false },
+      { id: 25, releaseOrder: 25, chronoOrder: 30, title: "The Falcon and the Winter Soldier", releaseDate: "Mar 19, 2021", year: 2021, type: "Series", runtime: 300, episodes: 6, phase: 4, saga: "Multiverse", timelineYear: "2024", isMultiverse: false, upcoming: false },
+      { id: 26, releaseOrder: 26, chronoOrder: 26, title: "Loki Season 1", releaseDate: "Jun 9, 2021", year: 2021, type: "Series", runtime: 285, episodes: 6, phase: 4, saga: "Multiverse", timelineYear: "Outside Time", isMultiverse: false, upcoming: false },
+      { id: 27, releaseOrder: 27, chronoOrder: 18, title: "Black Widow", releaseDate: "Jul 9, 2021", year: 2021, type: "Movie", runtime: 134, episodes: null, phase: 4, saga: "Multiverse", timelineYear: "2016", isMultiverse: false, upcoming: false },
+      { id: 28, releaseOrder: 28, chronoOrder: 56, title: "What If...? Season 1", releaseDate: "Aug 11, 2021", year: 2021, type: "Animated", runtime: 290, episodes: 9, phase: 4, saga: "Multiverse", timelineYear: "Multiverse", isMultiverse: true, upcoming: false },
+      { id: 29, releaseOrder: 29, chronoOrder: 29, title: "Shang-Chi and the Legend of the Ten Rings", releaseDate: "Sep 3, 2021", year: 2021, type: "Movie", runtime: 132, episodes: null, phase: 4, saga: "Multiverse", timelineYear: "2024", isMultiverse: false, upcoming: false },
+      { id: 30, releaseOrder: 30, chronoOrder: 33, title: "Eternals", releaseDate: "Nov 5, 2021", year: 2021, type: "Movie", runtime: 156, episodes: null, phase: 4, saga: "Multiverse", timelineYear: "2024", isMultiverse: false, upcoming: false },
+      { id: 31, releaseOrder: 31, chronoOrder: 35, title: "Hawkeye", releaseDate: "Nov 24, 2021", year: 2021, type: "Series", runtime: 275, episodes: 6, phase: 4, saga: "Multiverse", timelineYear: "Dec 2024", isMultiverse: false, upcoming: false },
+      { id: 32, releaseOrder: 32, chronoOrder: 32, title: "Spider-Man: No Way Home", releaseDate: "Dec 17, 2021", year: 2021, type: "Movie", runtime: 148, episodes: null, phase: 4, saga: "Multiverse", timelineYear: "2024", isMultiverse: false, upcoming: false },
+      { id: 33, releaseOrder: 33, chronoOrder: 36, title: "Moon Knight", releaseDate: "Mar 30, 2022", year: 2022, type: "Series", runtime: 290, episodes: 6, phase: 4, saga: "Multiverse", timelineYear: "2025", isMultiverse: false, upcoming: false },
+      { id: 34, releaseOrder: 34, chronoOrder: 34, title: "Doctor Strange in the Multiverse of Madness", releaseDate: "May 6, 2022", year: 2022, type: "Movie", runtime: 126, episodes: null, phase: 4, saga: "Multiverse", timelineYear: "2024", isMultiverse: false, upcoming: false },
+      { id: 35, releaseOrder: 35, chronoOrder: 40, title: "Ms. Marvel", releaseDate: "Jun 8, 2022", year: 2022, type: "Series", runtime: 270, episodes: 6, phase: 4, saga: "Multiverse", timelineYear: "2025", isMultiverse: false, upcoming: false },
+      { id: 36, releaseOrder: 36, chronoOrder: 41, title: "Thor: Love and Thunder", releaseDate: "Jul 8, 2022", year: 2022, type: "Movie", runtime: 119, episodes: null, phase: 4, saga: "Multiverse", timelineYear: "2025", isMultiverse: false, upcoming: false },
+      { id: 37, releaseOrder: 37, chronoOrder: 14, title: "I Am Groot", releaseDate: "Aug 10, 2022", year: 2022, type: "Animated", runtime: 45, episodes: 10, phase: 4, saga: "Multiverse", timelineYear: "2014", isMultiverse: false, upcoming: false, episodeUnit: "shorts" },
+      { id: 38, releaseOrder: 38, chronoOrder: 39, title: "She-Hulk: Attorney at Law", releaseDate: "Aug 18, 2022", year: 2022, type: "Series", runtime: 290, episodes: 9, phase: 4, saga: "Multiverse", timelineYear: "2025", isMultiverse: false, upcoming: false },
+      { id: 39, releaseOrder: 39, chronoOrder: 43, title: "Werewolf by Night", releaseDate: "Oct 7, 2022", year: 2022, type: "Special", runtime: 53, episodes: null, phase: 4, saga: "Multiverse", timelineYear: "2025", isMultiverse: false, upcoming: false },
+      { id: 40, releaseOrder: 40, chronoOrder: 37, title: "Black Panther: Wakanda Forever", releaseDate: "Nov 11, 2022", year: 2022, type: "Movie", runtime: 161, episodes: null, phase: 4, saga: "Multiverse", timelineYear: "2025", isMultiverse: false, upcoming: false },
+      { id: 41, releaseOrder: 41, chronoOrder: 44, title: "The Guardians of the Galaxy Holiday Special", releaseDate: "Nov 25, 2022", year: 2022, type: "Special", runtime: 44, episodes: null, phase: 4, saga: "Multiverse", timelineYear: "Dec 2025", isMultiverse: false, upcoming: false },
+
+      // PHASE 5 (The Multiverse Saga)
+      { id: 42, releaseOrder: 42, chronoOrder: 45, title: "Ant-Man and the Wasp: Quantumania", releaseDate: "Feb 17, 2023", year: 2023, type: "Movie", runtime: 124, episodes: null, phase: 5, saga: "Multiverse", timelineYear: "2026", isMultiverse: false, upcoming: false },
+      { id: 43, releaseOrder: 43, chronoOrder: 46, title: "Guardians of the Galaxy Vol. 3", releaseDate: "May 5, 2023", year: 2023, type: "Movie", runtime: 150, episodes: null, phase: 5, saga: "Multiverse", timelineYear: "2026", isMultiverse: false, upcoming: false },
+      { id: 44, releaseOrder: 44, chronoOrder: 47, title: "Secret Invasion", releaseDate: "Jun 21, 2023", year: 2023, type: "Series", runtime: 270, episodes: 6, phase: 5, saga: "Multiverse", timelineYear: "2026", isMultiverse: false, upcoming: false },
+      { id: 45, releaseOrder: 45, chronoOrder: 27, title: "Loki Season 2", releaseDate: "Oct 5, 2023", year: 2023, type: "Series", runtime: 300, episodes: 6, phase: 5, saga: "Multiverse", timelineYear: "Outside Time", isMultiverse: false, upcoming: false },
+      { id: 46, releaseOrder: 46, chronoOrder: 48, title: "The Marvels", releaseDate: "Nov 10, 2023", year: 2023, type: "Movie", runtime: 105, episodes: null, phase: 5, saga: "Multiverse", timelineYear: "2026", isMultiverse: false, upcoming: false },
+      { id: 47, releaseOrder: 47, chronoOrder: 57, title: "What If...? Season 2", releaseDate: "Dec 22, 2023", year: 2023, type: "Animated", runtime: 285, episodes: 9, phase: 5, saga: "Multiverse", timelineYear: "Multiverse", isMultiverse: true, upcoming: false },
+      { id: 48, releaseOrder: 48, chronoOrder: 38, title: "Echo", releaseDate: "Jan 9, 2024", year: 2024, type: "Series", runtime: 210, episodes: 5, phase: 5, saga: "Multiverse", timelineYear: "2025", isMultiverse: false, upcoming: false },
+      { id: 49, releaseOrder: 49, chronoOrder: 49, title: "Deadpool & Wolverine", releaseDate: "Jul 26, 2024", year: 2024, type: "Movie", runtime: 128, episodes: null, phase: 5, saga: "Multiverse", timelineYear: "2024 / Multiverse", isMultiverse: false, upcoming: false },
+      { id: 50, releaseOrder: 50, chronoOrder: 50, title: "Agatha All Along", releaseDate: "Sep 18, 2024", year: 2024, type: "Series", runtime: 355, episodes: 9, phase: 5, saga: "Multiverse", timelineYear: "2026", isMultiverse: false, upcoming: false },
+      { id: 51, releaseOrder: 51, chronoOrder: 58, title: "What If...? Season 3", releaseDate: "Dec 22, 2024", year: 2024, type: "Animated", runtime: 250, episodes: 8, phase: 5, saga: "Multiverse", timelineYear: "Multiverse", isMultiverse: true, upcoming: false },
+      { id: 52, releaseOrder: 52, chronoOrder: 59, title: "Your Friendly Neighborhood Spider-Man Season 1", releaseDate: "Jan 29, 2025", year: 2025, type: "Animated", runtime: 300, episodes: 10, phase: 5, saga: "Multiverse", timelineYear: "Multiverse", isMultiverse: true, upcoming: false },
+      { id: 53, releaseOrder: 53, chronoOrder: 52, title: "Captain America: Brave New World", releaseDate: "Feb 14, 2025", year: 2025, type: "Movie", runtime: 118, episodes: null, phase: 5, saga: "Multiverse", timelineYear: "2027", isMultiverse: false, upcoming: false },
+      { id: 54, releaseOrder: 54, chronoOrder: 51, title: "Daredevil: Born Again Season 1", releaseDate: "Mar 4, 2025", year: 2025, type: "Series", runtime: 450, episodes: 9, phase: 5, saga: "Multiverse", timelineYear: "2027", isMultiverse: false, upcoming: false },
+      { id: 55, releaseOrder: 55, chronoOrder: 53, title: "Thunderbolts*", releaseDate: "May 2, 2025", year: 2025, type: "Movie", runtime: 127, episodes: null, phase: 5, saga: "Multiverse", timelineYear: "2027", isMultiverse: false, upcoming: false },
+      { id: 56, releaseOrder: 56, chronoOrder: 42, title: "Ironheart", releaseDate: "Jun 24, 2025", year: 2025, type: "Series", runtime: 290, episodes: 6, phase: 5, saga: "Multiverse", timelineYear: "2025", isMultiverse: false, upcoming: false },
+
+      // PHASE 6 (The Multiverse Saga)
+      { id: 57, releaseOrder: 57, chronoOrder: 54, title: "The Fantastic Four: First Steps", releaseDate: "Jul 25, 2025", year: 2025, type: "Movie", runtime: 125, episodes: null, phase: 6, saga: "Multiverse", timelineYear: "1960s / Earth-828", isMultiverse: false, upcoming: false },
+      { id: 58, releaseOrder: 58, chronoOrder: 1, title: "Eyes of Wakanda", releaseDate: "Aug 1, 2025", year: 2025, type: "Animated", runtime: 130, episodes: 4, phase: 6, saga: "Multiverse", timelineYear: "1260 BC–1896", isMultiverse: false, upcoming: false },
+      { id: 59, releaseOrder: 59, chronoOrder: 60, title: "Marvel Zombies", releaseDate: "Sep 24, 2025", year: 2025, type: "Animated", runtime: 140, episodes: 4, phase: 6, saga: "Multiverse", timelineYear: "Multiverse", isMultiverse: true, upcoming: false },
+      { id: 60, releaseOrder: 60, chronoOrder: 55, title: "Wonder Man", releaseDate: "Jan 27, 2026", year: 2026, type: "Series", runtime: 320, episodes: 8, phase: 6, saga: "Multiverse", timelineYear: "2026–2027", isMultiverse: false, upcoming: false },
+      { id: 61, releaseOrder: 61, chronoOrder: 62, title: "Daredevil: Born Again Season 2", releaseDate: "Mar 24, 2026", year: 2026, type: "Series", runtime: 400, episodes: 8, phase: 6, saga: "Multiverse", timelineYear: "2027", isMultiverse: false, upcoming: false },
+      { id: 62, releaseOrder: 62, chronoOrder: 61, title: "The Punisher: One Last Kill", releaseDate: "2026", year: 2026, type: "Special", runtime: 60, episodes: null, phase: 6, saga: "Multiverse", timelineYear: "2027", isMultiverse: false, upcoming: false },
+      { id: 63, releaseOrder: 63, chronoOrder: 63, title: "Spider-Man: Brand New Day", releaseDate: "Jul 31, 2026", year: 2026, type: "Movie", runtime: 142, episodes: null, phase: 6, saga: "Multiverse", timelineYear: "2028", isMultiverse: false, upcoming: false },
+      { id: 64, releaseOrder: 64, chronoOrder: 64, title: "VisionQuest", releaseDate: "Oct 13, 2026", year: 2026, type: "Series", runtime: 360, episodes: 8, phase: 6, saga: "Multiverse", timelineYear: "2025–2028", isMultiverse: false, upcoming: false },
+      { id: 65, releaseOrder: 65, chronoOrder: 65, title: "Avengers: Doomsday", releaseDate: "Dec 18, 2026", year: 2026, type: "Movie", runtime: 165, episodes: null, phase: 6, saga: "Multiverse", timelineYear: "2028 / Multiverse", isMultiverse: false, upcoming: false },
+
+      // UPCOMING PHASE 6 (2027)
+      { id: 66, releaseOrder: 66, chronoOrder: 66, title: "Your Friendly Neighborhood Spider-Man Season 2", releaseDate: "Jan 13, 2027", year: 2027, type: "Animated", runtime: 300, episodes: 10, phase: 6, saga: "Multiverse", timelineYear: "Multiverse", isMultiverse: true, upcoming: true },
+      { id: 67, releaseOrder: 67, chronoOrder: 67, title: "Daredevil: Born Again Season 3", releaseDate: "Mar 2027", year: 2027, type: "Series", runtime: 400, episodes: 8, phase: 6, saga: "Multiverse", timelineYear: "2028", isMultiverse: false, upcoming: true },
+      { id: 68, releaseOrder: 68, chronoOrder: 68, title: "Avengers: Secret Wars", releaseDate: "Dec 17, 2027", year: 2027, type: "Movie", runtime: 180, episodes: null, phase: 6, saga: "Multiverse", timelineYear: "Battleworld / Multiverse", isMultiverse: false, upcoming: true }
+    ];
+
+    const PHASE_META = {
+      1: { name: "Phase 1", saga: "The Infinity Saga", years: "2008–2012", color: "infinity" },
+      2: { name: "Phase 2", saga: "The Infinity Saga", years: "2013–2015", color: "infinity" },
+      3: { name: "Phase 3", saga: "The Infinity Saga", years: "2016–2019", color: "infinity" },
+      4: { name: "Phase 4", saga: "The Multiverse Saga", years: "2021–2022", color: "multiverse" },
+      5: { name: "Phase 5", saga: "The Multiverse Saga", years: "2023–2025", color: "multiverse" },
+      6: { name: "Phase 6", saga: "The Multiverse Saga", years: "2025–2027", color: "multiverse" }
+    };
+
+    const STORAGE_KEY = 'mcu_watchlist_tracker_v1';
+
+    /* =========================================================================
+       STATE MANAGEMENT & PERSISTENCE
+       ========================================================================= */
+    const DEFAULT_STATE = {
+      watched: {},      // { [id]: true }
+      ratings: {},      // { [id]: 1..5 }
+      order: 'release', // 'release' | 'chrono'
+      view: 'grouped',  // 'grouped' | 'list'
+      format: 'All',    // 'All' | 'Movie' | 'Series' | 'Special' | 'Animated'
+      status: 'All',    // 'All' | 'Unwatched' | 'Watched' | 'Upcoming'
+      sacredOnly: false,
+      phaseFilter: null, // null | 1..6
+      search: ''
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...DEFAULT_STATE };
+        const parsed = JSON.parse(raw);
+        return {
+          ...DEFAULT_STATE,
+          ...parsed,
+          watched: parsed.watched && typeof parsed.watched === 'object' ? parsed.watched : {},
+          ratings: parsed.ratings && typeof parsed.ratings === 'object' ? parsed.ratings : {}
+        };
+      } catch (e) {
+        return { ...DEFAULT_STATE };
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Failed to save state:', e);
+      }
+    }
+
+    /* =========================================================================
+       UTILITY HELPERS
+       ========================================================================= */
+    function formatRuntime(mins) {
+      if (mins < 60) return `${mins}m`;
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      return m === 0 ? `${h}h` : `${h}h ${m}m`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(message, accent = 'marvel') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const dotColor = accent === 'infinity' ? 'bg-infinity' : accent === 'multiverse' ? 'bg-multiverse' : 'bg-marvel';
+      toast.className = 'toast-enter pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl bg-elevated border border-borderSubtle shadow-xl text-xs font-medium text-ink';
+      toast.innerHTML = `<span class="w-2 h-2 rounded-full ${dotColor} shrink-0"></span><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 260);
+      }, 2600);
+    }
+
+    /* =========================================================================
+       STATS & NEXT-UP CALCULATIONS
+       ========================================================================= */
+    function getBasePool() {
+      return state.sacredOnly ? MCU_DATA.filter(item => !item.isMultiverse) : MCU_DATA;
+    }
+
+    function renderDashboard() {
+      const pool = getBasePool();
+      const releasedPool = pool.filter(i => !i.upcoming);
+      const watchedReleased = releasedPool.filter(i => state.watched[i.id]);
+      const watchedAll = pool.filter(i => state.watched[i.id]);
+
+      // Completion denominator excludes upcoming unless watched
+      const totalDenominator = releasedPool.length;
+      const pct = totalDenominator > 0 ? Math.round((watchedReleased.length / totalDenominator) * 100) : 0;
+
+      // Update SVG Ring
+      const circumference = 2 * Math.PI * 42; // 263.89
+      const offset = circumference - (pct / 100) * circumference;
+      const ring = document.getElementById('progress-ring');
+      ring.style.strokeDashoffset = offset;
+      document.getElementById('stat-percent').textContent = `${pct}%`;
+      document.getElementById('stat-watched-count').textContent = watchedReleased.length;
+      document.getElementById('stat-total-released').textContent = `/ ${totalDenominator} released`;
+
+      // Saga percentages
+      const infPool = releasedPool.filter(i => i.saga === 'Infinity');
+      const infWatched = infPool.filter(i => state.watched[i.id]).length;
+      const infPct = infPool.length ? Math.round((infWatched / infPool.length) * 100) : 0;
+
+      const mulPool = releasedPool.filter(i => i.saga === 'Multiverse');
+      const mulWatched = mulPool.filter(i => state.watched[i.id]).length;
+      const mulPct = mulPool.length ? Math.round((mulWatched / mulPool.length) * 100) : 0;
+
+      document.getElementById('stat-infinity-pct').textContent = `${infPct}%`;
+      document.getElementById('stat-multiverse-pct').textContent = `${mulPct}%`;
+
+      // Runtime Tracker
+      const totalMins = releasedPool.reduce((acc, i) => acc + i.runtime, 0);
+      const watchedMins = watchedAll.reduce((acc, i) => acc + i.runtime, 0);
+      const remainingMins = Math.max(0, totalMins - watchedReleased.reduce((acc, i) => acc + i.runtime, 0));
+      const hoursPct = totalMins > 0 ? Math.min(100, Math.round((watchedMins / totalMins) * 100)) : 0;
+
+      document.getElementById('stat-hours-watched').textContent = `${(watchedMins / 60).toFixed(1)}h`;
+      document.getElementById('stat-hours-remaining').textContent = `${(remainingMins / 60).toFixed(1)}h`;
+      document.getElementById('stat-hours-bar').style.width = `${hoursPct}%`;
+      document.getElementById('stat-hours-caption').textContent = `${watchedMins.toLocaleString()} min of ${totalMins.toLocaleString()} min released`;
+
+      // Next Up Spotlight
+      const orderKey = state.order === 'chrono' ? 'chronoOrder' : 'releaseOrder';
+      document.getElementById('next-up-order-label').textContent = state.order === 'chrono' ? 'Chronological Order' : 'Release Order';
+
+      const sortedReleased = [...releasedPool].sort((a, b) => a[orderKey] - b[orderKey]);
+      const nextItem = sortedReleased.find(i => !state.watched[i.id]);
+      const nextUpRank = document.getElementById('next-up-rank');
+      const nextUpContent = document.getElementById('next-up-content');
+
+      if (nextItem) {
+        nextUpRank.textContent = `#${nextItem[orderKey]}`;
+        const sagaAccent = nextItem.saga === 'Infinity' ? 'text-infinity' : 'text-multiverse';
+        const epText = nextItem.episodes ? ` &bull; ${nextItem.episodes} ${nextItem.episodeUnit || 'eps'}` : '';
+        nextUpContent.innerHTML = `
+          <div class="min-w-0">
+            <h2 class="font-display font-bold text-xl sm:text-2xl text-ink truncate">${escapeHtml(nextItem.title)}</h2>
+            <div class="flex flex-wrap items-center gap-2 text-xs text-muted mt-1">
+              <span class="${sagaAccent} font-semibold">Phase ${nextItem.phase}</span>
+              <span>&bull;</span>
+              <span>${nextItem.type}${epText}</span>
+              <span>&bull;</span>
+              <span>${formatRuntime(nextItem.runtime)}</span>
+              <span>&bull;</span>
+              <span>${state.order === 'chrono' ? 'Timeline: ' + escapeHtml(nextItem.timelineYear) : escapeHtml(nextItem.releaseDate)}</span>
+            </div>
+          </div>
+          <button type="button" data-quick-watch="${nextItem.id}" class="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-marvel hover:bg-marvel/90 text-white text-xs font-semibold shadow-lg shadow-marvel/20 transition-all active:scale-95">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            Mark Watched
+          </button>
+        `;
+      } else {
+        nextUpRank.textContent = '100%';
+        nextUpContent.innerHTML = `
+          <div class="min-w-0">
+            <h2 class="font-display font-bold text-xl sm:text-2xl text-ink">All Caught Up!</h2>
+            <p class="text-xs text-muted mt-1">You've watched every released MCU project in this timeline. Ready for 2027.</p>
+          </div>
+        `;
+      }
+
+      // Phase Progress Strip
+      renderPhaseStrip(pool);
+    }
+
+    function renderPhaseStrip(pool) {
+      const strip = document.getElementById('phase-strip');
+      strip.innerHTML = [1, 2, 3, 4, 5, 6].map(phaseNum => {
+        const meta = PHASE_META[phaseNum];
+        const items = pool.filter(i => i.phase === phaseNum && !i.upcoming);
+        const done = items.filter(i => state.watched[i.id]).length;
+        const pct = items.length ? Math.round((done / items.length) * 100) : 0;
+        const isActive = state.phaseFilter === phaseNum;
+        const barColor = meta.color === 'infinity' ? 'bg-infinity' : 'bg-multiverse';
+        const activeBorder = isActive
+          ? (meta.color === 'infinity' ? 'border-infinity bg-infinity/10' : 'border-multiverse bg-multiverse/10')
+          : 'border-borderSubtle bg-surface hover:bg-elevated';
+
+        return `
+          <button type="button" data-phase-pill="${phaseNum}" class="text-left p-3 rounded-xl border transition-all ${activeBorder}">
+            <div class="flex items-center justify-between">
+              <span class="font-display font-bold text-sm uppercase tracking-wide text-ink">${meta.name}</span>
+              <span class="text-[11px] font-mono text-muted">${done}/${items.length}</span>
+            </div>
+            <div class="w-full h-1.5 bg-elevated rounded-full overflow-hidden mt-2">
+              <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    /* =========================================================================
+       TOOLBAR CONTROLS RENDERING
+       ========================================================================= */
+    function renderControls() {
+      // Order toggle
+      const btnRelease = document.getElementById('order-release');
+      const btnChrono = document.getElementById('order-chrono');
+      btnRelease.className = state.order === 'release'
+        ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-marvel text-white shadow-sm transition-all'
+        : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-muted hover:text-ink transition-all';
+      btnChrono.className = state.order === 'chrono'
+        ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-marvel text-white shadow-sm transition-all'
+        : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-muted hover:text-ink transition-all';
+
+      // View toggle
+      const btnGrouped = document.getElementById('view-grouped');
+      const btnList = document.getElementById('view-list');
+      const isChrono = state.order === 'chrono';
+      btnGrouped.disabled = isChrono;
+      btnGrouped.className = isChrono
+        ? 'px-3 py-1.5 rounded-lg text-xs font-semibold text-muted/40 cursor-not-allowed transition-all'
+        : (state.view === 'grouped'
+          ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-elevated text-ink border border-borderSubtle transition-all'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-muted hover:text-ink transition-all');
+      btnList.className = (state.view === 'list' || isChrono)
+        ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-elevated text-ink border border-borderSubtle transition-all'
+        : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-muted hover:text-ink transition-all';
+
+      // Sacred Timeline toggle
+      const sacredBtn = document.getElementById('toggle-sacred');
+      const sacredDot = document.getElementById('sacred-dot');
+      if (state.sacredOnly) {
+        sacredBtn.className = 'inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-infinity/15 border border-infinity/50 text-xs font-semibold text-infinity transition-all';
+        sacredDot.className = 'w-2 h-2 rounded-full bg-infinity transition-colors';
+      } else {
+        sacredBtn.className = 'inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-surface hover:bg-elevated border border-borderSubtle text-xs font-medium text-muted hover:text-ink transition-all';
+        sacredDot.className = 'w-2 h-2 rounded-full bg-muted transition-colors';
+      }
+
+      // Format pills
+      const formats = ['All', 'Movie', 'Series', 'Special', 'Animated'];
+      const formatLabels = { All: 'All', Movie: 'Movies', Series: 'Series', Special: 'Specials', Animated: 'Animated' };
+      document.getElementById('format-pills').innerHTML = formats.map(f => {
+        const active = state.format === f;
+        return `<button type="button" data-format="${f}" class="px-2.5 py-1 rounded-lg text-xs font-medium shrink-0 transition-all ${active ? 'bg-ink text-obsidian font-semibold' : 'bg-surface hover:bg-elevated text-muted hover:text-ink border border-borderSubtle'}">${formatLabels[f]}</button>`;
+      }).join('');
+
+      // Status pills
+      const statuses = ['All', 'Unwatched', 'Watched', 'Upcoming'];
+      document.getElementById('status-pills').innerHTML = statuses.map(s => {
+        const active = state.status === s;
+        return `<button type="button" data-status="${s}" class="px-2.5 py-1 rounded-lg text-xs font-medium shrink-0 transition-all ${active ? 'bg-ink text-obsidian font-semibold' : 'bg-surface hover:bg-elevated text-muted hover:text-ink border border-borderSubtle'}">${s}</button>`;
+      }).join('');
+
+      // Active Phase Filter Banner
+      const filterBar = document.getElementById('active-filter-bar');
+      if (state.phaseFilter) {
+        const meta = PHASE_META[state.phaseFilter];
+        filterBar.classList.remove('hidden');
+        document.getElementById('active-phase-badge').textContent = `${meta.name} — ${meta.saga} (${meta.years})`;
+      } else {
+        filterBar.classList.add('hidden');
+      }
+
+      // Search clear button visibility
+      const searchClear = document.getElementById('search-clear');
+      if (state.search.trim().length > 0) {
+        searchClear.classList.remove('hidden');
+      } else {
+        searchClear.classList.add('hidden');
+      }
+    }
+
+    /* =========================================================================
+       FILTERING & CHECKLIST RENDERING
+       ========================================================================= */
+    function getFilteredItems() {
+      const q = state.search.trim().toLowerCase();
+      const orderKey = state.order === 'chrono' ? 'chronoOrder' : 'releaseOrder';
+
+      return MCU_DATA.filter(item => {
+        if (state.sacredOnly && item.isMultiverse) return false;
+        if (state.phaseFilter && item.phase !== state.phaseFilter) return false;
+        if (state.format !== 'All' && item.type !== state.format) return false;
+
+        const isWatched = Boolean(state.watched[item.id]);
+        if (state.status === 'Watched' && !isWatched) return false;
+        if (state.status === 'Unwatched' && (isWatched || item.upcoming)) return false;
+        if (state.status === 'Upcoming' && !item.upcoming) return false;
+
+        if (q) {
+          const hay = `${item.title} ${item.year} ${item.releaseDate} ${item.timelineYear} phase ${item.phase}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      }).sort((a, b) => a[orderKey] - b[orderKey]);
+    }
+
+    function renderCard(item) {
+      const isWatched = Boolean(state.watched[item.id]);
+      const rating = state.ratings[item.id] || 0;
+      const rank = state.order === 'chrono' ? item.chronoOrder : item.releaseOrder;
+      const isInfinity = item.saga === 'Infinity';
+
+      const phaseBadgeClass = isInfinity
+        ? 'bg-infinity/12 text-infinity border-infinity/25'
+        : 'bg-multiverse/12 text-multiverse border-multiverse/25';
+
+      const formatBadgeMap = {
+        Movie: 'bg-elevated text-ink border-borderSubtle',
+        Series: 'bg-elevated text-ink border-borderSubtle',
+        Special: 'bg-marvel/12 text-marvel border-marvel/25',
+        Animated: 'bg-elevated text-muted border-borderSubtle'
+      };
+
+      const epInfo = item.episodes ? ` &bull; ${item.episodes} ${item.episodeUnit || 'eps'}` : '';
+
+      // 5-star personal rating (shown once watched)
+      const starsHtml = isWatched ? `
+        <div class="flex items-center gap-0.5 mt-2 sm:mt-0" aria-label="Personal rating">
+          ${[1, 2, 3, 4, 5].map(star => `
+            <button type="button" data-rate-id="${item.id}" data-rate-val="${star}" class="p-0.5 transition-transform hover:scale-110 focus:outline-none" title="Rate ${star} star${star > 1 ? 's' : ''}">
+              <svg class="w-3.5 h-3.5 ${star <= rating ? 'text-infinity fill-infinity' : 'text-borderSubtle hover:text-muted fill-none'}" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" />
+              </svg>
+            </button>
+          `).join('')}
+        </div>
+      ` : '';
+
+      return `
+        <article class="mcu-card ${isWatched ? 'is-watched' : ''} group rounded-2xl bg-surface border border-borderSubtle p-3.5 sm:p-4 flex items-start sm:items-center gap-3.5">
+          <!-- Rank + Checkbox -->
+          <div class="flex items-center gap-3 shrink-0 pt-0.5 sm:pt-0">
+            <span class="w-8 text-right font-mono text-xs font-semibold ${isWatched ? 'text-muted/60' : 'text-muted'}">#${rank}</span>
+            <button type="button" data-toggle-id="${item.id}" aria-pressed="${isWatched}" aria-label="Mark ${escapeHtml(item.title)} as ${isWatched ? 'unwatched' : 'watched'}" class="check-box ${isWatched ? 'checked bg-marvel border-marvel text-white shadow-md shadow-marvel/25' : 'bg-elevated border-borderSubtle group-hover:border-muted text-transparent'} w-6 h-6 rounded-lg border flex items-center justify-center shrink-0">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Main Content -->
+          <div class="min-w-0 flex-1 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 data-toggle-id="${item.id}" class="cursor-pointer font-semibold text-sm sm:text-base leading-snug ${isWatched ? 'line-through text-muted' : 'text-ink group-hover:text-white'} transition-colors">
+                  ${escapeHtml(item.title)}
+                </h3>
+                ${item.upcoming ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-marvel/15 text-marvel border border-marvel/30">Upcoming</span>` : ''}
+                ${item.isMultiverse ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider bg-multiverse/12 text-multiverse border border-multiverse/25">Multiverse</span>` : ''}
+              </div>
+
+              <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 mt-1.5 text-xs text-muted">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-md border text-[11px] font-medium ${formatBadgeMap[item.type]}">${item.type}</span>
+                <span class="inline-flex items-center px-2 py-0.5 rounded-md border text-[11px] font-semibold ${phaseBadgeClass}">Phase ${item.phase}</span>
+                <span>${escapeHtml(item.releaseDate)}</span>
+                <span>&bull;</span>
+                <span>${formatRuntime(item.runtime)}${epInfo}</span>
+              </div>
+            </div>
+
+            <!-- Right Side: Timeline Tag + Star Rating -->
+            <div class="flex flex-row sm:flex-col items-center sm:items-end justify-between gap-1.5 shrink-0">
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-elevated border border-borderSubtle text-[11px] font-mono ${state.order === 'chrono' ? 'text-ink border-muted/40' : 'text-muted'}">
+                <svg class="w-3 h-3 text-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                ${escapeHtml(item.timelineYear)}
+              </span>
+              ${starsHtml}
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderChecklist() {
+      const root = document.getElementById('checklist-root');
+      const emptyState = document.getElementById('empty-state');
+      const items = getFilteredItems();
+
+      if (items.length === 0) {
+        root.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      const useGrouped = state.order === 'release' && state.view === 'grouped';
+
+      if (!useGrouped) {
+        root.innerHTML = `
+          <div class="space-y-2.5">
+            ${items.map(renderCard).join('')}
+          </div>
+        `;
+        return;
+      }
+
+      // Group by Phase (1..6)
+      const groups = {};
+      items.forEach(item => {
+        if (!groups[item.phase]) groups[item.phase] = [];
+        groups[item.phase].push(item);
+      });
+
+      root.innerHTML = Object.keys(groups).sort((a, b) => Number(a) - Number(b)).map(phaseKey => {
+        const phaseNum = Number(phaseKey);
+        const meta = PHASE_META[phaseNum];
+        const phaseItems = groups[phaseNum];
+        const releasedInGroup = phaseItems.filter(i => !i.upcoming);
+        const allChecked = releasedInGroup.length > 0 && releasedInGroup.every(i => state.watched[i.id]);
+        const accentText = meta.color === 'infinity' ? 'text-infinity' : 'text-multiverse';
+        const accentDot = meta.color === 'infinity' ? 'bg-infinity' : 'bg-multiverse';
+
+        return `
+          <section class="space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-borderSubtle">
+              <div class="flex items-center gap-2.5">
+                <span class="w-2.5 h-2.5 rounded-full ${accentDot}"></span>
+                <h2 class="font-display font-extrabold text-xl sm:text-2xl uppercase tracking-wide text-ink">${meta.name}</h2>
+                <span class="text-xs font-semibold ${accentText} uppercase tracking-wider">${meta.saga}</span>
+                <span class="text-xs text-muted hidden sm:inline">(${meta.years})</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-xs text-muted">${phaseItems.filter(i => state.watched[i.id]).length} / ${phaseItems.length} shown</span>
+                ${releasedInGroup.length > 0 ? `
+                  <button type="button" data-phase-toggle="${phaseNum}" class="text-xs font-medium text-muted hover:text-ink px-2.5 py-1 rounded-lg bg-surface hover:bg-elevated border border-borderSubtle transition-colors">
+                    ${allChecked ? 'Uncheck Phase' : 'Check All'}
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+            <div class="space-y-2.5">
+              ${phaseItems.map(renderCard).join('')}
+            </div>
+          </section>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      renderDashboard();
+      renderControls();
+      renderChecklist();
+    }
+
+    /* =========================================================================
+       ACTIONS & EVENT LISTENERS
+       ========================================================================= */
+    function toggleWatched(id) {
+      if (state.watched[id]) {
+        delete state.watched[id];
+      } else {
+        state.watched[id] = true;
+      }
+      saveState();
+      renderAll();
+    }
+
+    function setRating(id, val) {
+      if (state.ratings[id] === val) {
+        delete state.ratings[id];
+      } else {
+        state.ratings[id] = val;
+      }
+      saveState();
+      renderChecklist();
+    }
+
+    function togglePhaseAll(phaseNum) {
+      const pool = getBasePool().filter(i => i.phase === phaseNum && !i.upcoming);
+      const allChecked = pool.length > 0 && pool.every(i => state.watched[i.id]);
+      pool.forEach(i => {
+        if (allChecked) {
+          delete state.watched[i.id];
+        } else {
+          state.watched[i.id] = true;
+        }
+      });
+      saveState();
+      renderAll();
+      showToast(
+        allChecked ? `Unchecked all released Phase ${phaseNum} projects` : `Marked all released Phase ${phaseNum} projects watched`,
+        PHASE_META[phaseNum].color
+      );
+    }
+
+    // Export JSON
+    document.getElementById('btn-export').addEventListener('click', () => {
+      const payload = {
+        app: 'MARVEL WATCHLIST // MCU TRACKER',
+        exportedAt: new Date().toISOString(),
+        watched: state.watched,
+        ratings: state.ratings
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `mcu-watchlist-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Progress exported to JSON');
+    });
+
+    // Import JSON
+    const importInput = document.getElementById('input-import-file');
+    document.getElementById('btn-import').addEventListener('click', () => importInput.click());
+    importInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed || typeof parsed.watched !== 'object') {
+            throw new Error('Invalid backup format');
+          }
+          state.watched = parsed.watched || {};
+          state.ratings = parsed.ratings || {};
+          saveState();
+          renderAll();
+          showToast('Progress imported successfully');
+        } catch (err) {
+          showToast('Could not import file — invalid JSON format');
+        }
+        importInput.value = '';
+      };
+      reader.readAsText(file);
+    });
+
+    // Reset Modal
+    const resetModal = document.getElementById('reset-modal');
+    document.getElementById('btn-reset').addEventListener('click', () => resetModal.classList.remove('hidden'));
+    document.getElementById('modal-cancel').addEventListener('click', () => resetModal.classList.add('hidden'));
+    resetModal.addEventListener('click', (e) => {
+      if (e.target === resetModal) resetModal.classList.add('hidden');
+    });
+    document.getElementById('modal-confirm-reset').addEventListener('click', () => {
+      state.watched = {};
+      state.ratings = {};
+      saveState();
+      resetModal.classList.add('hidden');
+      renderAll();
+      showToast('All watchlist progress has been reset');
+    });
+
+    // Watch Order & View Toggles
+    document.getElementById('order-release').addEventListener('click', () => {
+      state.order = 'release';
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('order-chrono').addEventListener('click', () => {
+      state.order = 'chrono';
+      state.view = 'list';
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('view-grouped').addEventListener('click', () => {
+      if (state.order === 'chrono') return;
+      state.view = 'grouped';
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('view-list').addEventListener('click', () => {
+      state.view = 'list';
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('toggle-sacred').addEventListener('click', () => {
+      state.sacredOnly = !state.sacredOnly;
+      saveState();
+      renderAll();
+    });
+
+    // Search Input
+    const searchInput = document.getElementById('search-input');
+    searchInput.value = state.search;
+    searchInput.addEventListener('input', (e) => {
+      state.search = e.target.value;
+      saveState();
+      renderControls();
+      renderChecklist();
+    });
+
+    document.getElementById('search-clear').addEventListener('click', () => {
+      state.search = '';
+      searchInput.value = '';
+      saveState();
+      renderControls();
+      renderChecklist();
+      searchInput.focus();
+    });
+
+    // Clear Phase Filter & Clear All Filters
+    document.getElementById('clear-phase-filter').addEventListener('click', () => {
+      state.phaseFilter = null;
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('btn-clear-all-filters').addEventListener('click', () => {
+      state.format = 'All';
+      state.status = 'All';
+      state.phaseFilter = null;
+      state.sacredOnly = false;
+      state.search = '';
+      searchInput.value = '';
+      saveState();
+      renderAll();
+    });
+
+    // Delegated Click Handlers
+    document.addEventListener('click', (e) => {
+      // Quick Watch on Next Up Card
+      const quickBtn = e.target.closest('[data-quick-watch]');
+      if (quickBtn) {
+        const id = Number(quickBtn.dataset.quickWatch);
+        const item = MCU_DATA.find(i => i.id === id);
+        toggleWatched(id);
+        if (item) showToast(`Marked "${item.title}" as watched`);
+        return;
+      }
+
+      // Phase Pill Filter
+      const phasePill = e.target.closest('[data-phase-pill]');
+      if (phasePill) {
+        const p = Number(phasePill.dataset.phasePill);
+        state.phaseFilter = state.phaseFilter === p ? null : p;
+        saveState();
+        renderAll();
+        return;
+      }
+
+      // Format Filter Pill
+      const formatBtn = e.target.closest('[data-format]');
+      if (formatBtn) {
+        state.format = formatBtn.dataset.format;
+        saveState();
+        renderControls();
+        renderChecklist();
+        return;
+      }
+
+      // Status Filter Pill
+      const statusBtn = e.target.closest('[data-status]');
+      if (statusBtn) {
+        state.status = statusBtn.dataset.status;
+        saveState();
+        renderControls();
+        renderChecklist();
+        return;
+      }
+
+      // Toggle Card Checkbox or Title
+      const toggleEl = e.target.closest('[data-toggle-id]');
+      if (toggleEl) {
+        toggleWatched(Number(toggleEl.dataset.toggleId));
+        return;
+      }
+
+      // Star Rating
+      const rateBtn = e.target.closest('[data-rate-id]');
+      if (rateBtn) {
+        setRating(Number(rateBtn.dataset.rateId), Number(rateBtn.dataset.rateVal));
+        return;
+      }
+
+      // Check All / Uncheck Phase
+      const phaseToggleBtn = e.target.closest('[data-phase-toggle]');
+      if (phaseToggleBtn) {
+        togglePhaseAll(Number(phaseToggleBtn.dataset.phaseToggle));
+      }
+    });
+
+    // Initial Render
+    renderAll();
+  </script>
+</body>
+</html>
